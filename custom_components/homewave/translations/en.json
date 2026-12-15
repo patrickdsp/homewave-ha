@@ -1,0 +1,52 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Homewave",
+        "description": "The address of the server Homewave runs on, as shown in the web player under Tools.",
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        }
+      },
+      "confirm": {
+        "title": "Homewave",
+        "description": "Add {name}?"
+      }
+    },
+    "error": {
+      "cannot_connect": "Homewave did not answer at this address. Check that the web player opens at http://host:port."
+    },
+    "abort": {
+      "already_configured": "This Homewave is already added.",
+      "cannot_connect": "Homewave did not answer."
+    }
+  },
+  "entity": {
+    "select": {
+      "speaker": {
+        "name": "Speaker"
+      }
+    },
+    "switch": {
+      "night": {
+        "name": "Night mode"
+      }
+    },
+    "button": {
+      "favourite": {
+        "name": "Favourite"
+      },
+      "similar_songs": {
+        "name": "Similar songs"
+      },
+      "similar_albums": {
+        "name": "Similar albums"
+      },
+      "same_genre": {
+        "name": "Same genre"
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+# Homewave for Home Assistant
+
+Adds [Homewave for Plex](https://github.com/patrickdsp/Homewave) to Home Assistant as a media player.
+
+## What you get
+- **Media player:** song, artist, album and cover, play/pause, next/previous, seek, volume, shuffle, repeat,
+  radio on/off, and your stations as the source list.
+- **Speaker:** pick the speaker or AirPlay 2 group it plays on.
+- **Night mode:** a switch.
+- **Buttons:** Favourite, Similar songs, Similar albums and Same genre.
+
+Use them in dashboards and automations, for example to start a station on a speaker in the morning.
+
+## Install
+With [HACS](https://hacs.xyz): **HACS > ⋮ > Custom repositories**, add `https://github.com/patrickdsp/homewave-ha`
+as an Integration, install **Homewave**, and restart Home Assistant.
+
+Without HACS: copy `custom_components/homewave` into your Home Assistant `config/custom_components` folder and
+restart Home Assistant.
+
+## Set up
+Home Assistant finds Homewave on the network by itself and shows it under **Settings > Devices & services**.
+Press **Add**.
+
+If it doesn't show, add it by hand: **Add integration > Homewave**, then enter the address shown in Homewave's
+web player under **System details > Tools > Home Assistant** (for example `10.10.10.20`, port `7682`).
+
+Finding it by itself needs **Home Assistant** turned on in Homewave's Tools (it is by default) and Homewave 1.3.13
+or newer. Exact volume needs 1.3.13 too; older versions change volume in steps of 5%.

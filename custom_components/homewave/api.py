@@ -1,0 +1,60 @@
+"""The Homewave web player's API: /api/state to read, POST /api/<action> for every button."""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+from urllib.parse import quote
+
+import aiohttp
+
+
+class HomewaveError(Exception):
+    """Homewave could not be reached or answered wrongly."""
+
+
+class HomewaveApi:
+    def __init__(self, session: aiohttp.ClientSession, host: str, port: int) -> None:
+        self._s = session
+        self.base = f"http://{host}:{port}/api/"
+
+    async def state(self) -> dict[str, Any]:
+        try:
+            async with self._s.get(self.base + "state", timeout=aiohttp.ClientTimeout(total=10)) as r:
+                r.raise_for_status()
+                return await r.json(content_type=None)
+        except (aiohttp.ClientError, TimeoutError, ValueError) as e:
+            raise HomewaveError(str(e)) from e
+
+    async def act(self, action: str) -> str:
+        """Run one action; returns Homewave's status message. A 404 means this Homewave does not know it."""
+        try:
+            async with self._s.post(self.base + action, timeout=aiohttp.ClientTimeout(total=90)) as r:
+                if r.status == 404:
+                    raise HomewaveError("not supported")
+                r.raise_for_status()
+                return (await r.json(content_type=None)).get("status") or ""
+        except (aiohttp.ClientError, TimeoutError, ValueError) as e:
+            raise HomewaveError(str(e)) from e
+
+    def art_url(self, rk: str | None) -> str | None:
+        return f"{self.base}art?k={rk}" if rk else None
+
+    @staticmethod
+    def speaker_action(name: str) -> str:
+        return "spk/" + quote(name, safe="")
+
+
+def row(state: dict[str, Any], label: str) -> str:
+    """One Track details row, as the web page shows it ('Album:' and so on)."""
+    v = (state.get("rows") or {}).get(label) or []
+    return " ".join(v) if isinstance(v, list) else str(v)
+
+
+def volume(state: dict[str, Any]) -> int | None:
+    """The speaker volume in %, from the Speaker row ('Volume: 50%')."""
+    for part in (state.get("rows") or {}).get("Speaker:") or []:
+        m = re.match(r"Volume:\s*(\d+)%", part)
+        if m:
+            return int(m.group(1))
+    return None
