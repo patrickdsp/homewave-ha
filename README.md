@@ -23,7 +23,7 @@ Home Assistant finds Homewave on the network by itself and shows it under **Sett
 Press **Add**.
 
 If it doesn't show, add it by hand: **Add integration > Homewave**, then enter the address shown in Homewave's
-web player under **System details > Tools > Home Assistant** (for example `10.10.10.20`, port `7682`).
+web player under **System details > Tools > Home Assistant** (your server's address, port `7682` by default).
 
 Finding it by itself needs **Home Assistant** turned on in Homewave's Tools (it is by default) and Homewave 1.3.13
 or newer. Exact volume needs 1.3.13 too; older versions change volume in steps of 5%.
