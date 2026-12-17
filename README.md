@@ -25,5 +25,5 @@ Press **Add**.
 If it doesn't show, add it by hand: **Add integration > Homewave**, then enter the address shown in Homewave's
 web player under **System details > Connections > Home Assistant** (your server's address, port `7682` by default).
 
-Finding it by itself needs **Home Assistant** turned on in Homewave's Tools (it is by default) and Homewave 1.3.13
+Finding it by itself needs **Home Assistant** turned on in Homewave's **System details > Connections** (it is by default) and Homewave 1.3.13
 or newer. Exact volume needs 1.3.13 too; older versions change volume in steps of 5%.
