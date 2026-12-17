@@ -41,8 +41,8 @@
       "similar_albums": {
         "name": "Similar albums"
       },
-      "similar_artists": {
-        "name": "Similar artists"
+      "similar_songs": {
+        "name": "Similar songs"
       }
     }
   }
