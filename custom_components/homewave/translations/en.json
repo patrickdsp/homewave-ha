@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Homewave",
-        "description": "The address of the server Homewave runs on, as shown in the web player under Tools.",
+        "description": "The address of the server Homewave runs on, as shown in the web player under System details > Connections.",
         "data": {
           "host": "Host",
           "port": "Port"
@@ -40,6 +40,9 @@
       },
       "similar_albums": {
         "name": "Similar albums"
+      },
+      "similar_artists": {
+        "name": "Similar artists"
       }
     }
   }
