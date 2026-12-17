@@ -9,7 +9,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from . import HomewaveConfigEntry
 from .entity import HomewaveEntity
 
-BUTTONS = {"favourite": "fav", "similar_songs": "trackradio", "similar_albums": "albumradio", "same_genre": "randomalbums"}
+BUTTONS = {"favourite": "fav", "similar_albums": "albumradio"}
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: HomewaveConfigEntry, add: AddEntitiesCallback) -> None:

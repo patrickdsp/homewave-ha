@@ -38,14 +38,8 @@
       "favourite": {
         "name": "Favourite"
       },
-      "similar_songs": {
-        "name": "Similar songs"
-      },
       "similar_albums": {
         "name": "Similar albums"
-      },
-      "same_genre": {
-        "name": "Same genre"
       }
     }
   }
