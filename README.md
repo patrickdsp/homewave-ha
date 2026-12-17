@@ -7,7 +7,7 @@ Adds [Homewave for Plex](https://github.com/patrickdsp/Homewave) to Home Assista
   radio on/off, and your stations as the source list.
 - **Speaker:** pick the speaker or AirPlay 2 group it plays on.
 - **Night mode:** a switch.
-- **Buttons:** Favourite and Similar albums.
+- **Buttons:** Favourite, Similar albums and Similar artists.
 
 Use them in dashboards and automations, for example to start a station on a speaker in the morning.
 
