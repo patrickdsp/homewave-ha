@@ -1,6 +1,6 @@
 # Homewave for Home Assistant
 
-Adds [Homewave for Plex](https://github.com/patrickdsp/Homewave) to Home Assistant as a media player.
+Adds [Homewave](https://github.com/patrickdsp/Homewave) to Home Assistant as a media player.
 
 ## What you get
 - **Media player:** song, artist, album and cover, play/pause, next/previous, seek, volume, shuffle, repeat,
