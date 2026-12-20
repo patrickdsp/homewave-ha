@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Homewave",
-        "description": "The address of the server Homewave runs on, as shown in the web player under System details > Connections.",
+        "description": "The address of the server Homewave runs on, as shown in the web player under Settings > Connections.",
         "data": {
           "host": "Host",
           "port": "Port"

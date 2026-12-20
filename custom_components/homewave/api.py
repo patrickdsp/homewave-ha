@@ -37,8 +37,12 @@ class HomewaveApi:
         except (aiohttp.ClientError, TimeoutError, ValueError) as e:
             raise HomewaveError(str(e)) from e
 
-    def art_url(self, rk: str | None) -> str | None:
-        return f"{self.base}art?k={rk}" if rk else None
+    def art_url(self, state: dict[str, Any]) -> str | None:
+        """The cover of what plays: from Plex, or from a podcast, an internet radio station or a song in a folder."""
+        if state.get("rk"):
+            return f"{self.base}art?k={state['rk']}"
+        art = state.get("art")  # a path on Homewave itself, such as /api/folderart?f=...
+        return self.base + art.removeprefix("/api/") if isinstance(art, str) and art.startswith("/api/") else None
 
     @staticmethod
     def speaker_action(name: str) -> str:

@@ -4,10 +4,12 @@ Adds [Homewave for Plex](https://github.com/patrickdsp/Homewave) to Home Assista
 
 ## What you get
 - **Media player:** song, artist, album and cover, play/pause, next/previous, seek, volume, shuffle, repeat,
-  radio on/off, and your stations as the source list.
+  radio on/off, and your stations as the source list: Plex music, podcasts, internet radio and folder stations.
+  Stations with the same name show their group behind it.
 - **Speaker:** pick the speaker or AirPlay 2 group it plays on.
 - **Night mode:** a switch.
-- **Buttons:** Favourite, Similar albums and Similar songs. Similar songs needs Homewave 2.0.1 or newer.
+- **Buttons:** Favourite, Similar albums and Similar songs. Similar songs needs Homewave 2.0.1 or newer. They work
+  while a song from Plex plays.
 
 Use them in dashboards and automations, for example to start a station on a speaker in the morning.
 
@@ -23,7 +25,7 @@ Home Assistant finds Homewave on the network by itself and shows it under **Sett
 Press **Add**.
 
 If it doesn't show, add it by hand: **Add integration > Homewave**, then enter the address shown in Homewave's
-web player under **System details > Connections > Home Assistant** (your server's address, port `7682` by default).
+web player under **Settings > Connections > Home Assistant** (your server's address, port `7682` by default).
 
-Finding it by itself needs **Home Assistant** turned on in Homewave's **System details > Connections** (it is by default) and Homewave 1.3.13
+Finding it by itself needs **Home Assistant** turned on in Homewave's **Settings > Connections** (it is by default) and Homewave 1.3.13
 or newer. Exact volume needs 1.3.13 too; older versions change volume in steps of 5%.

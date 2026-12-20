@@ -22,5 +22,10 @@ class HomewaveButton(HomewaveEntity, ButtonEntity):
         self._attr_translation_key = key
         self._action = BUTTONS[key]
 
+    @property
+    def available(self) -> bool:
+        """Only music that Plex knows can be a favourite or has similar music, as on the web page."""
+        return super().available and bool((self.coordinator.data or {}).get("rk"))
+
     async def async_press(self) -> None:
         await self.coordinator.run(self._action)

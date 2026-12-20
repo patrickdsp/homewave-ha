@@ -26,11 +26,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: HomewaveConfigEntry, add
 class HomewavePlayer(HomewaveEntity, MediaPlayerEntity):
     _attr_name = None
     _attr_device_class = MediaPlayerDeviceClass.RECEIVER  # Apple Home (through HomeKit Bridge) shows a receiver with inputs
-    _attr_media_content_type = MediaType.MUSIC
-    _attr_supported_features = (
-        F.PLAY | F.PAUSE | F.NEXT_TRACK | F.PREVIOUS_TRACK | F.VOLUME_SET | F.VOLUME_STEP | F.SELECT_SOURCE
-        | F.TURN_ON | F.TURN_OFF | F.SHUFFLE_SET | F.REPEAT_SET | F.SEEK
-    )
 
     def __init__(self, coordinator) -> None:
         super().__init__(coordinator, "player")
@@ -46,17 +41,34 @@ class HomewavePlayer(HomewaveEntity, MediaPlayerEntity):
         return self.coordinator.data or {}
 
     @property
+    def supported_features(self) -> F:
+        always = F.PLAY | F.PAUSE | F.VOLUME_SET | F.VOLUME_STEP | F.SELECT_SOURCE | F.TURN_ON | F.TURN_OFF
+        if self._d.get("live"):  # internet radio: nothing to skip, seek or shuffle
+            return always
+        return always | F.NEXT_TRACK | F.PREVIOUS_TRACK | F.SHUFFLE_SET | F.REPEAT_SET | F.SEEK
+
+    @property
+    def media_content_type(self) -> MediaType:
+        if self._d.get("live"):
+            return MediaType.CHANNEL
+        return MediaType.PODCAST if self._d.get("show") else MediaType.MUSIC
+
+    @property
+    def media_channel(self) -> str | None:
+        return (self._d.get("live") or {}).get("name") or None
+
+    @property
     def state(self) -> MediaPlayerState:
         d = self._d
         if not d.get("radio"):
             return MediaPlayerState.OFF
         if d.get("paused"):
             return MediaPlayerState.PAUSED
-        return MediaPlayerState.PLAYING if d.get("title") else MediaPlayerState.IDLE
+        return MediaPlayerState.PLAYING if d.get("title") or d.get("live") else MediaPlayerState.IDLE
 
     @property
     def media_title(self) -> str | None:
-        return self._d.get("title") or None
+        return self._d.get("title") or self.media_channel
 
     @property
     def media_artist(self) -> str | None:
@@ -72,7 +84,7 @@ class HomewavePlayer(HomewaveEntity, MediaPlayerEntity):
 
     @property
     def media_image_url(self) -> str | None:
-        return self.coordinator.api.art_url(self._d.get("rk"))
+        return self.coordinator.api.art_url(self._d)
 
     @property
     def media_duration(self) -> int | None:
@@ -156,7 +168,9 @@ class HomewavePlayer(HomewaveEntity, MediaPlayerEntity):
             await self.coordinator.async_request_refresh()
 
     async def async_select_source(self, source: str) -> None:
-        st = next((s for s in self._d.get("stations") or [] if s["name"] == source), None)
+        sts = self._d.get("stations") or []
+        # "s" is the name without its group: an automation from before two stations had the same name
+        st = next((s for k in ("name", "s") for s in sts if s.get(k) == source), None)
         if st:
             await self.coordinator.run(f"station/{st['n']}")
 
