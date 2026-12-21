@@ -1,4 +1,4 @@
-"""Homewave for Plex in Home Assistant."""
+"""Homewave in Home Assistant."""
 
 from __future__ import annotations
 
