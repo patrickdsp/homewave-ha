@@ -27,7 +27,7 @@
     "step": {
       "init": {
         "title": "Homewave",
-        "description": "Only needed when a PIN lock is on in Homewave (Settings > Maintenance). Leave it empty for no PIN.",
+        "description": "Only needed when a PIN lock is on in Homewave (Settings > Security). Leave it empty for no PIN.",
         "data": {
           "pin": "PIN"
         }
