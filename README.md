@@ -31,5 +31,8 @@ Finding it by itself needs **Home Assistant** turned on in Homewave's **Settings
 or newer. Exact volume needs 1.3.13 too; older versions change volume in steps of 5%.
 
 ## PIN lock
-With a PIN set in Homewave, what you locked there needs it here too, at first picking a speaker and the Favourite button: open **Settings > Devices & services >
-Homewave**, press the gear and enter the PIN. Everything else works without it.
+With a PIN set in Homewave, Home Assistant needs it too for what you locked there. At first that is picking a speaker
+and the Favourite button; everything else works without it.
+
+Open **Settings > Devices & services > Homewave**, press the gear and enter the PIN. A wrong PIN is refused, and the
+PIN is sent encrypted. When you change the PIN in Homewave, enter the new one here as well.
