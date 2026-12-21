@@ -22,6 +22,8 @@ class HomewaveApi:
         self._s = session
         self._h = {"X-Homewave-PIN": pin} if pin else {}
         self.base = f"http://{host}:{port}/api/"
+        # The PIN goes over https, which Homewave answers on the same port. Its certificate is its own, so it is not checked
+        self._to = f"https://{host}:{port}/api/" if pin else self.base
 
     async def state(self) -> dict[str, Any]:
         try:
@@ -34,13 +36,23 @@ class HomewaveApi:
     async def act(self, action: str) -> str:
         """Run one action; returns Homewave's status message. A 404 means this Homewave does not know it."""
         try:
-            async with self._s.post(self.base + action, headers=self._h, timeout=aiohttp.ClientTimeout(total=90)) as r:
+            async with self._s.post(self._to + action, headers=self._h, ssl=False, timeout=aiohttp.ClientTimeout(total=90)) as r:
                 if r.status == 403 and r.headers.get("X-Homewave-Locked"):
                     raise HomewaveLocked((await r.json(content_type=None)).get("status") or "Locked with a PIN")
                 if r.status == 404:
                     raise HomewaveError("not supported")
                 r.raise_for_status()
                 return (await r.json(content_type=None)).get("status") or ""
+        except (aiohttp.ClientError, TimeoutError, ValueError) as e:
+            raise HomewaveError(str(e)) from e
+
+    async def check_pin(self) -> None:
+        """Raises HomewaveLocked when the PIN is wrong. Homewave looks at the PIN before it looks for the action,
+        so with the right PIN an action that does not exist changes nothing."""
+        try:
+            async with self._s.post(self._to + "pincheck", headers=self._h, ssl=False, timeout=aiohttp.ClientTimeout(total=10)) as r:
+                if r.status == 403 and r.headers.get("X-Homewave-Locked"):
+                    raise HomewaveLocked((await r.json(content_type=None)).get("status") or "Wrong PIN")
         except (aiohttp.ClientError, TimeoutError, ValueError) as e:
             raise HomewaveError(str(e)) from e
 

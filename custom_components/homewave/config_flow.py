@@ -13,7 +13,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
-from .api import HomewaveApi, HomewaveError
+from .api import HomewaveApi, HomewaveError, HomewaveLocked
 from .const import DEFAULT_PORT, DOMAIN
 
 
@@ -24,11 +24,25 @@ class HomewaveOptions(OptionsFlow):
         errors: dict[str, str] = {}
         if user_input is not None:
             pin = (user_input.get(CONF_PIN) or "").strip()
-            if not pin or re.fullmatch(r"[0-9]{4}", pin):
+            if pin and not re.fullmatch(r"[0-9]{4}", pin):
+                errors["base"] = "bad_pin"
+            elif pin:
+                errors = await self._try(pin)
+            if not errors:
                 return self.async_create_entry(data={CONF_PIN: pin})
-            errors["base"] = "bad_pin"
         field = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
         return self.async_show_form(step_id="init", data_schema=vol.Schema({vol.Optional(CONF_PIN): field}), errors=errors)
+
+    async def _try(self, pin: str) -> dict[str, str]:
+        """Ask Homewave: a wrong PIN that is saved would use up the tries it allows."""
+        d = self.config_entry.data
+        try:
+            await HomewaveApi(async_get_clientsession(self.hass), d[CONF_HOST], d[CONF_PORT], pin).check_pin()
+        except HomewaveLocked as e:
+            return {"base": "wrong_pin" if str(e) == "Wrong PIN" else "wait"}
+        except HomewaveError:
+            return {"base": "cannot_connect"}
+        return {}
 
 
 class HomewaveConfigFlow(ConfigFlow, domain=DOMAIN):

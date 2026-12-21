@@ -34,7 +34,10 @@
       }
     },
     "error": {
-      "bad_pin": "A PIN is four digits."
+      "bad_pin": "A PIN is four digits.",
+      "wrong_pin": "This is not the PIN set in Homewave.",
+      "wait": "Too many wrong tries. Wait a few minutes, then try again.",
+      "cannot_connect": "Homewave did not answer."
     }
   },
   "entity": {
