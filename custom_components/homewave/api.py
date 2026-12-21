@@ -13,9 +13,14 @@ class HomewaveError(Exception):
     """Homewave could not be reached or answered wrongly."""
 
 
+class HomewaveLocked(HomewaveError):
+    """Homewave has a PIN, and it was missing or wrong."""
+
+
 class HomewaveApi:
-    def __init__(self, session: aiohttp.ClientSession, host: str, port: int) -> None:
+    def __init__(self, session: aiohttp.ClientSession, host: str, port: int, pin: str = "") -> None:
         self._s = session
+        self._h = {"X-Homewave-PIN": pin} if pin else {}
         self.base = f"http://{host}:{port}/api/"
 
     async def state(self) -> dict[str, Any]:
@@ -29,7 +34,9 @@ class HomewaveApi:
     async def act(self, action: str) -> str:
         """Run one action; returns Homewave's status message. A 404 means this Homewave does not know it."""
         try:
-            async with self._s.post(self.base + action, timeout=aiohttp.ClientTimeout(total=90)) as r:
+            async with self._s.post(self.base + action, headers=self._h, timeout=aiohttp.ClientTimeout(total=90)) as r:
+                if r.status == 403 and r.headers.get("X-Homewave-Locked"):
+                    raise HomewaveLocked((await r.json(content_type=None)).get("status") or "Locked with a PIN")
                 if r.status == 404:
                     raise HomewaveError("not supported")
                 r.raise_for_status()

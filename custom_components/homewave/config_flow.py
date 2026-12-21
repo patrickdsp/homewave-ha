@@ -2,20 +2,42 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 import voluptuous as vol
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
-from homeassistant.const import CONF_HOST, CONF_PORT
+from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant.const import CONF_HOST, CONF_PIN, CONF_PORT
+from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
 from .api import HomewaveApi, HomewaveError
 from .const import DEFAULT_PORT, DOMAIN
 
 
+class HomewaveOptions(OptionsFlow):
+    """The PIN, for a Homewave that has one."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            pin = (user_input.get(CONF_PIN) or "").strip()
+            if not pin or re.fullmatch(r"[0-9]{4}", pin):
+                return self.async_create_entry(data={CONF_PIN: pin})
+            errors["base"] = "bad_pin"
+        field = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
+        return self.async_show_form(step_id="init", data_schema=vol.Schema({vol.Optional(CONF_PIN): field}), errors=errors)
+
+
 class HomewaveConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> HomewaveOptions:
+        return HomewaveOptions()
 
     def __init__(self) -> None:
         self._host: str | None = None

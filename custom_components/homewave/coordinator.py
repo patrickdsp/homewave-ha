@@ -8,9 +8,10 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import HomewaveApi, HomewaveError
+from .api import HomewaveApi, HomewaveError, HomewaveLocked
 from .const import DOMAIN, SCAN_SECONDS
 
 _LOGGER = logging.getLogger(__name__)
@@ -31,6 +32,8 @@ class HomewaveCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Run an action, then read the state again so the change shows at once."""
         try:
             msg = await self.api.act(action)
+        except HomewaveLocked as e:
+            raise HomeAssistantError(f"Homewave: {e}. Enter the PIN in the settings of the Homewave integration") from e
         finally:
             await self.async_request_refresh()
         return msg

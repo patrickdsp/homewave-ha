@@ -23,6 +23,20 @@
       "cannot_connect": "Homewave did not answer."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Homewave",
+        "description": "Only needed when a PIN lock is on in Homewave (Settings > Maintenance). Leave it empty for no PIN.",
+        "data": {
+          "pin": "PIN"
+        }
+      }
+    },
+    "error": {
+      "bad_pin": "A PIN is four digits."
+    }
+  },
   "entity": {
     "select": {
       "speaker": {
