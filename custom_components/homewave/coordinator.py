@@ -11,7 +11,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import HomewaveApi, HomewaveError, HomewaveLocked
+from .api import HomewaveApi, HomewaveError, HomewaveLocked, HomewaveRefused
 from .const import DOMAIN, SCAN_SECONDS
 
 _LOGGER = logging.getLogger(__name__)
@@ -34,6 +34,8 @@ class HomewaveCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             msg = await self.api.act(action)
         except HomewaveLocked as e:
             raise HomeAssistantError(f"Homewave: {e}. Enter the PIN in the settings of the Homewave integration") from e
+        except HomewaveRefused as e:
+            raise HomeAssistantError(f"Homewave: {e}") from e
         finally:
             await self.async_request_refresh()
         return msg

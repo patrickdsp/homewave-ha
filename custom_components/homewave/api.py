@@ -17,6 +17,10 @@ class HomewaveLocked(HomewaveError):
     """Homewave has a PIN, and it was missing or wrong."""
 
 
+class HomewaveRefused(HomewaveError):
+    """Homewave answered, but could not do it; the text says why."""
+
+
 class HomewaveApi:
     def __init__(self, session: aiohttp.ClientSession, host: str, port: int, pin: str = "") -> None:
         self._s = session
@@ -42,7 +46,11 @@ class HomewaveApi:
                 if r.status == 404:
                     raise HomewaveError("not supported")
                 r.raise_for_status()
-                return (await r.json(content_type=None)).get("status") or ""
+                d = await r.json(content_type=None)
+                msg = d.get("status") or ""
+                if d.get("ok") is False:  # Homewave 2.5 and newer say so; older ones only have the text
+                    raise HomewaveRefused(msg or "That did not work")
+                return msg
         except (aiohttp.ClientError, TimeoutError, ValueError) as e:
             raise HomewaveError(str(e)) from e
 

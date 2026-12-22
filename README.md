@@ -11,6 +11,9 @@ Adds [Homewave](https://github.com/patrickdsp/Homewave) to Home Assistant as a m
 - **Buttons:** Favourite, Similar albums and Similar songs. Similar songs needs Homewave 2.0.1 or newer. They work
   while a song from Plex plays.
 
+- **Says why:** when something can't be done, such as a speaker that is off, Home Assistant shows Homewave's reason. Needs
+  Homewave 2.5 or newer; everything else also works with older versions.
+
 Use them in dashboards and automations, for example to start a station on a speaker in the morning.
 
 ## Install
