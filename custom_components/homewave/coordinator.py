@@ -9,12 +9,12 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers.debounce import Debouncer
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .api import HomewaveApi, HomewaveError, HomewaveLocked, HomewaveRefused, shown
+from .api import HomewaveApi, HomewaveError, HomewaveLocked, HomewaveRefused, HomewaveSignin, shown
 from .const import AGAIN, DOMAIN, SCAN_SECONDS
 
 _LOGGER = logging.getLogger(__name__)
@@ -38,6 +38,8 @@ class HomewaveCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     async def _async_update_data(self) -> dict[str, Any]:
         try:
             return self._steady(shown(await self.api.state()))
+        except HomewaveSignin as e:  # Home Assistant asks for the password, and until then no more tries are made
+            raise ConfigEntryAuthFailed(str(e)) from e
         except HomewaveError as e:
             raise UpdateFailed(f"Homewave not reachable: {e}") from e
 
@@ -58,7 +60,7 @@ class HomewaveCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             msg = await self.api.act(action)
         except HomewaveLocked as e:
             raise HomeAssistantError(f"Homewave: {e}. Enter the PIN in the settings of the Homewave integration") from e
-        except HomewaveRefused as e:
+        except (HomewaveRefused, HomewaveSignin) as e:
             raise HomeAssistantError(f"Homewave: {e}") from e
         finally:
             await self.async_request_refresh()

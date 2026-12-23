@@ -79,6 +79,10 @@ class HomewavePlayer(HomewaveEntity, MediaPlayerEntity):
     def media_image_url(self) -> str | None:
         return self.coordinator.api.art_url(self._d)
 
+    async def async_get_media_image(self) -> tuple[bytes | None, str | None]:
+        api, url = self.coordinator.api, self.media_image_url
+        return await (api.picture(url) if url and api.signs_in else super().async_get_media_image())
+
     @property
     def media_duration(self) -> int | None:
         v = self._d.get("dur")

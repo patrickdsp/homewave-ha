@@ -13,14 +13,24 @@
       "confirm": {
         "title": "Homewave",
         "description": "Add {name}?"
+      },
+      "password": {
+        "title": "Homewave",
+        "description": "This Homewave has a password. It is the one set under Settings > Security in the web player.",
+        "data": {
+          "password": "Password"
+        }
       }
     },
     "error": {
-      "cannot_connect": "Homewave did not answer at this address. Check that the web player opens at http://host:port."
+      "cannot_connect": "Homewave did not answer at this address. Check that the web player opens at http://host:port.",
+      "wrong_password": "This is not the password set in Homewave.",
+      "wait": "Too many wrong tries. Wait a few minutes, then try again."
     },
     "abort": {
       "already_configured": "This Homewave is already added.",
-      "cannot_connect": "Homewave did not answer."
+      "cannot_connect": "Homewave did not answer.",
+      "reauth_successful": "Home Assistant is signed in to Homewave again."
     }
   },
   "options": {

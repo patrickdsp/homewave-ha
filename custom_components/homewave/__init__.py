@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_HOST, CONF_PIN, CONF_PORT, Platform
+from homeassistant.const import CONF_HOST, CONF_PASSWORD, CONF_PIN, CONF_PORT, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
@@ -16,7 +16,8 @@ type HomewaveConfigEntry = ConfigEntry[HomewaveCoordinator]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: HomewaveConfigEntry) -> bool:
-    api = HomewaveApi(async_get_clientsession(hass), entry.data[CONF_HOST], entry.data[CONF_PORT], entry.options.get(CONF_PIN, ""))
+    d = entry.data
+    api = HomewaveApi(async_get_clientsession(hass), d[CONF_HOST], d[CONF_PORT], entry.options.get(CONF_PIN, ""), d.get(CONF_PASSWORD, ""))
     coordinator = HomewaveCoordinator(hass, entry, api)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
@@ -26,7 +27,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HomewaveConfigEntry) -> 
 
 
 async def _reload(hass: HomeAssistant, entry: HomewaveConfigEntry) -> None:
-    """The PIN was changed."""
+    """The PIN or the password was changed."""
     await hass.config_entries.async_reload(entry.entry_id)
 
 
