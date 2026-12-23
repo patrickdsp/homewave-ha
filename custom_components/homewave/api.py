@@ -76,6 +76,14 @@ class HomewaveApi:
         return "spk/" + quote(name, safe="")
 
 
+def shown(state: dict[str, Any]) -> dict[str, Any]:
+    """The part of Homewave's state that Home Assistant shows. The rest changes all the time and says nothing here."""
+    d = {k: state.get(k) for k in ("radio", "paused", "title", "artist", "aa", "rk", "art", "show", "pos", "dur", "shuf", "loop", "night", "spks", "scur")}
+    d["live"] = {"name": state["live"].get("name")} if state.get("live") else None
+    d["stations"] = [{k: s.get(k) for k in ("n", "name", "s", "cur")} for s in state.get("stations") or []]
+    return d | {"album": row(state, "Album:"), "volume": volume(state)}
+
+
 def row(state: dict[str, Any], label: str) -> str:
     """One Track details row, as the web page shows it ('Album:' and so on)."""
     v = (state.get("rows") or {}).get(label) or []

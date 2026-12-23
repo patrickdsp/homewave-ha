@@ -10,12 +10,11 @@ from homeassistant.components.media_player import (
     MediaType,
     RepeatMode,
 )
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.util import dt as dt_util
 
 from . import HomewaveConfigEntry
-from .api import HomewaveError, row, volume as speaker_volume
+from .api import HomewaveError
 from .entity import HomewaveEntity
 
 
@@ -29,12 +28,6 @@ class HomewavePlayer(HomewaveEntity, MediaPlayerEntity):
 
     def __init__(self, coordinator) -> None:
         super().__init__(coordinator, "player")
-        self._pos_at = dt_util.utcnow()
-
-    @callback
-    def _handle_coordinator_update(self) -> None:
-        self._pos_at = dt_util.utcnow()
-        super()._handle_coordinator_update()
 
     @property
     def _d(self) -> dict:
@@ -76,7 +69,7 @@ class HomewavePlayer(HomewaveEntity, MediaPlayerEntity):
 
     @property
     def media_album_name(self) -> str | None:
-        return row(self._d, "Album:") or None
+        return self._d.get("album") or None
 
     @property
     def media_album_artist(self) -> str | None:
@@ -98,11 +91,11 @@ class HomewavePlayer(HomewaveEntity, MediaPlayerEntity):
 
     @property
     def media_position_updated_at(self):
-        return self._pos_at
+        return self._d.get("pos_at")
 
     @property
     def volume_level(self) -> float | None:
-        v = speaker_volume(self._d)
+        v = self._d.get("volume")
         return None if v is None else v / 100
 
     @property
@@ -160,7 +153,7 @@ class HomewavePlayer(HomewaveEntity, MediaPlayerEntity):
             await self.coordinator.run(f"volset/{want}")
         except HomewaveError:
             # Homewave before 1.3.13: only steps of 5
-            cur = speaker_volume(self._d)
+            cur = self._d.get("volume")
             if cur is None:
                 return
             for _ in range(min(20, abs(want - cur) // 5)):
